@@ -1,0 +1,10 @@
+# File: backend/requirements.txt
+fastapi
+uvicorn[standard]
+sqlalchemy
+pyodbc
+pydantic
+python-dotenv
+bcrypt==4.2.0
+python-jose[cryptography]
+python-multipart  # for file uploads if needed later
