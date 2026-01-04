@@ -1,11 +1,13 @@
 // File: shophub/lib/main.dart
-/// Updated main.dart - Added ProductProvider
+/// Updated main.dart - Added CartProvider + Cart icon navigation
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/product_provider.dart';
+import 'providers/cart_provider.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/user/home_screen.dart';
+import 'screens/user/cart_screen.dart';
 import 'screens/admin/dashboard_screen.dart';
 import 'constants.dart';
 
@@ -16,6 +18,7 @@ void main() async {
       providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()..tryAutoLogin()),
         ChangeNotifierProvider(create: (_) => ProductProvider()),
+        ChangeNotifierProvider(create: (_) => CartProvider()..loadCart()),
       ],
       child: const ShopHubApp(),
     ),
@@ -45,6 +48,7 @@ class ShopHubApp extends StatelessWidget {
       ),
       routes: {
         '/login': (_) => const LoginScreen(),
+        '/cart': (_) => const CartScreen(),
       },
     );
   }
