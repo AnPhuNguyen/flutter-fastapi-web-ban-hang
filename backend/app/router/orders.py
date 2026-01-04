@@ -1,73 +1,60 @@
 # File: backend/app/router/orders.py
 """
-Orders and Cart API Router
-User-protected endpoints
+ShopHub Orders Router - Fixed: Removed prefix from router
+All endpoints now directly under /api/v1/cart/... and /api/v1/checkout
 """
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
 from typing import List
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
 from app.database import get_db
 from app.core.dependencies import get_current_user
 from app.schemas.user import User
 from app.crud.order import (
-    get_cart, add_to_cart, update_cart_item, clear_cart,
-    checkout, get_orders_for_user, get_order_details
+    add_to_cart, get_order_details, get_orders_for_user, update_cart_item, clear_cart,
+    get_cart, checkout
 )
-from app.models.cart import CartResponse
-from app.models.order import OrderResponse, OrderHistoryResponse
+from app.models.order import OrderHistoryResponse, OrderResponse
 
-router = APIRouter()
+router = APIRouter(tags=["Orders & Cart"])  # ← No prefix here
 
-@router.get("/cart", response_model=CartResponse)
-def read_cart(
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
-):
-    cart_data = get_cart(db, current_user.account_id)
-    return {
-        "items": cart_data["items"],
-        "total_items": cart_data["total_items"],
-        "total_amount": cart_data["total_amount"]
-    }
+@router.get("/cart")
+def read_cart(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    return get_cart(db, current_user.account_id)
 
 @router.post("/cart/add")
 def cart_add(
-    product_id: int,
-    quantity: int = 1,
+    product_id: int = Query(...),
+    quantity: int = Query(1, ge=1),
     current_user: User = Depends(get_current_user)
 ):
     try:
         add_to_cart(current_user.account_id, product_id, quantity)
-        return {"message": "Added to cart"}
+        return {"message": "Added to cart successfully"}
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-@router.put("/cart/update")
+@router.post("/cart/update")
 def cart_update(
-    product_id: int,
-    quantity: int,
+    product_id: int = Query(...),
+    quantity: int = Query(..., ge=0),
     current_user: User = Depends(get_current_user)
 ):
     try:
         update_cart_item(current_user.account_id, product_id, quantity)
-        return {"message": "Cart updated"}
+        return {"message": "Cart updated successfully"}
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-@router.delete("/cart/clear")
+@router.post("/cart/clear")
 def cart_clear(current_user: User = Depends(get_current_user)):
     clear_cart(current_user.account_id)
-    return {"message": "Cart cleared"}
+    return {"message": "Cart cleared successfully"}
 
-@router.post("/checkout", response_model=OrderResponse)
-def perform_checkout(
-    current_user: User = Depends(get_current_user),
-    db: Session = Depends(get_db)
-):
+@router.post("/checkout")
+def perform_checkout(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     try:
         order = checkout(db, current_user.account_id)
-        order_details = get_order_details(db, order.order_id, current_user.account_id)
-        return order_details
+        return {"message": "Checkout successful", "order_id": order.order_id}
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
 

@@ -28,7 +28,8 @@ SQLALCHEMY_DATABASE_URL = (
 engine = create_engine(
     SQLALCHEMY_DATABASE_URL,
     pool_pre_ping=True,
-    fast_executemany=True  # Improves performance for bulk operations
+    fast_executemany=True,
+    connect_args={"timeout": 30}
 )
 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)

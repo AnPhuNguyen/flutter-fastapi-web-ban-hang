@@ -17,12 +17,14 @@ from app.schemas.user import (
 from app.crud.product import update_stock, get_by_id as get_product_by_id
 from fastapi import HTTPException
 
+from app.crud.category import get_name_by_id
+
 # In-memory cart simulation per user (for demo). In production, use Redis or DB table.
 # Key: account_id, Value: dict[product_id: quantity]
 _fake_cart: Dict[int, Dict[int, int]] = {}
 
-def get_cart(db: Session, account_id: int) -> List[Dict]:
-    """Get current cart for user with full product details"""
+def get_cart(db: Session, account_id: int) -> dict:
+    """Get current cart for user with product details"""
     cart = _fake_cart.get(account_id, {})
     items = []
     total_amount = 0
@@ -31,12 +33,24 @@ def get_cart(db: Session, account_id: int) -> List[Dict]:
     for product_id, quantity in cart.items():
         product = get_product_by_id(db, product_id)
         if not product:
-            # Remove invalid product from cart
             cart.pop(product_id, None)
             continue
+
+        # Convert Product DB object to dict (Pydantic-safe)
+        product_dict = {
+            "product_id": product.product_id,
+            "product_name": product.product_name,
+            "product_description": product.product_description,
+            "price": product.price,
+            "stock_quantity": product.stock_quantity,
+            "image_url": product.image_url,
+            "category_id": product.category_id,
+            "category_name": get_name_by_id(db, product.category_id),
+        }
+
         subtotal = product.price * quantity
         items.append({
-            "product": product,
+            "product": product_dict,
             "quantity": quantity,
             "subtotal": subtotal
         })
@@ -72,39 +86,37 @@ def clear_cart(account_id: int):
     _fake_cart.pop(account_id, None)
 
 def checkout(db: Session, account_id: int) -> OrderBillDB:
-    """Create order from cart, reduce stock, clear cart"""
     cart_data = get_cart(db, account_id)
     if not cart_data["items"]:
         raise ValueError("Cart is empty")
 
-    # Create order bill
     order = OrderBillDB(
         account_id=account_id,
         is_purchased=True,
         created_at=func.now()
     )
     db.add(order)
-    db.flush()  # Get order_id
+    db.flush()
 
     total_amount = 0
     for item in cart_data["items"]:
-        product = item["product"]
+        product = item["product"]  # ← Now a dict
         qty = item["quantity"]
 
-        # Check stock
-        if product.stock_quantity < qty:
-            raise ValueError(f"Insufficient stock for {product.product_name}")
+        # Re-fetch real Product DB object for stock check
+        db_product = get_product_by_id(db, product["product_id"])
+        if not db_product or db_product.stock_quantity < qty:
+            raise ValueError(f"Insufficient stock for {product['product_name']}")
 
-        # Create order item
         order_item = OrderItemDB(
             order_id=order.order_id,
-            product_id=product.product_id,
+            product_id=product["product_id"],
             quantity=qty
         )
         db.add(order_item)
 
-        # Reduce stock
-        update_stock(db, product.product_id, qty, is_plus=False)
+        # Reduce stock using real DB object
+        update_stock(db, product["product_id"], qty, is_plus=False)
 
         total_amount += item["subtotal"]
 

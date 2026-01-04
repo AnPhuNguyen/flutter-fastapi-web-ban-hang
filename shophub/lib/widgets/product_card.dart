@@ -1,5 +1,6 @@
 // File: shophub/lib/widgets/product_card.dart
-/// Updated ProductCard - Now has "Add to Cart" button
+/// Updated ProductCard - Improved toast message with product name
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -36,25 +37,50 @@ class ProductCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(product.productName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16), maxLines: 2, overflow: TextOverflow.ellipsis),
+                Text(
+                  product.productName,
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 const SizedBox(height: 4),
-                Text(product.categoryName, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                Text(
+                  product.categoryName,
+                  style: const TextStyle(color: Colors.grey, fontSize: 12),
+                ),
                 const SizedBox(height: 8),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('\$${product.price}', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: primaryPurple)),
+                    Text(
+                      '\$${product.price}',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: primaryPurple),
+                    ),
                     if (product.stockQuantity > 0)
                       ElevatedButton(
                         onPressed: () async {
-                          await cartProvider.addProduct(product);
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('${product.productName} added to cart')),
-                            );
+                          try {
+                            await cartProvider.addProduct(product);
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('${product.productName} added to cart!'),
+                                  duration: const Duration(seconds: 2),
+                                ),
+                              );
+                            }
+                          } catch (e) {
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Failed to add: $e')),
+                              );
+                            }
                           }
                         },
-                        style: ElevatedButton.styleFrom(backgroundColor: primaryPurple, padding: const EdgeInsets.symmetric(horizontal: 12)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: primaryPurple,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                        ),
                         child: const Text('Add', style: TextStyle(color: Colors.white)),
                       )
                     else

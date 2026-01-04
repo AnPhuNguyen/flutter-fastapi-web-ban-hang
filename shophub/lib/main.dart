@@ -3,12 +3,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'providers/auth_provider.dart';
+import 'providers/order_provider.dart';
 import 'providers/product_provider.dart';
 import 'providers/cart_provider.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/user/home_screen.dart';
 import 'screens/user/cart_screen.dart';
 import 'screens/admin/dashboard_screen.dart';
+import 'screens/user/order_history_screen.dart';
 import 'constants.dart';
 
 void main() async {
@@ -19,6 +21,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => AuthProvider()..tryAutoLogin()),
         ChangeNotifierProvider(create: (_) => ProductProvider()),
         ChangeNotifierProvider(create: (_) => CartProvider()..loadCart()),
+        ChangeNotifierProvider(create: (_) => OrderProvider()),
       ],
       child: const ShopHubApp(),
     ),
@@ -49,6 +52,7 @@ class ShopHubApp extends StatelessWidget {
       routes: {
         '/login': (_) => const LoginScreen(),
         '/cart': (_) => const CartScreen(),
+        '/history': (_) => const OrderHistoryScreen(),
       },
     );
   }

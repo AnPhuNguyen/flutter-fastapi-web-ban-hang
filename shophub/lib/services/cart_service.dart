@@ -1,40 +1,40 @@
 // File: shophub/lib/services/cart_service.dart
-/// ShopHub - Cart Service
-/// Handles add, update, remove, clear, checkout
 import 'api_client.dart';
-import '../models/cart_item.dart';
+
+/// Updated CartService - Now uses POST for all operations (matches fixed backend)
 
 class CartService {
   final _client = ApiClient();
 
-  // Add or increase quantity
   Future<void> addToCart(int productId, {int quantity = 1}) async {
-    await _client.post('/api/v1/orders/cart/add', body: {
-      'product_id': productId,
-      'quantity': quantity,
-    });
+    await _client.post(
+      '/api/v1/cart/add',
+      queryParams: {
+        'product_id': productId.toString(),
+        'quantity': quantity.toString(),
+      },
+    );
   }
 
-  // Update exact quantity (0 = remove)
   Future<void> updateQuantity(int productId, int quantity) async {
-    await _client.post('/api/v1/orders/cart/update', body: {
-      'product_id': productId,
-      'quantity': quantity,
-    });
+    await _client.post(
+      '/api/v1/cart/update',
+      queryParams: {
+        'product_id': productId.toString(),
+        'quantity': quantity.toString(),
+      },
+    );
   }
 
-  // Clear entire cart
   Future<void> clearCart() async {
-    await _client.post('/api/v1/orders/cart/clear');
+    await _client.post('/api/v1/cart/clear');
   }
 
-  // Get current cart with full details
   Future<Map<String, dynamic>> getCart() async {
-    return await _client.getMap('/api/v1/orders/cart');
+    return await _client.getMap('/api/v1/cart');
   }
 
-  // Checkout
   Future<Map<String, dynamic>> checkout() async {
-    return await _client.post('/api/v1/orders/checkout');
+    return await _client.post('/api/v1/checkout');
   }
 }

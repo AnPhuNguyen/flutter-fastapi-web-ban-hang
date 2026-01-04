@@ -1,5 +1,6 @@
 // File: shophub/lib/providers/auth_provider.dart
 /// ShopHub - Authentication State Management
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -21,34 +22,25 @@ class AuthProvider with ChangeNotifier {
   bool get isLoading => _isLoading;
 
   Future<void> login(String identifier, String password) async {
-    _isLoading = true;
-    notifyListeners();
+      _isLoading = true;
+      notifyListeners();
 
-    try {
-      final response = await http.post(
-        Uri.parse('$apiBaseUrl/api/v1/auth/login'),
-        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-        body: {'username': identifier, 'password': password},
-      );
-
-      if (response.statusCode == 200) {
-        final data = json.decode(response.body);
-        _token = data['access_token'];
-        _isAdmin = data['is_admin'] ?? false;
+      try {
+        final response = await AuthService().login(identifier, password);
+        _token = response['access_token'];
+        _isAdmin = response['is_admin'] ?? false;
 
         await _storage.write(key: 'jwt_token', value: _token);
-        ApiClient().setToken(_token!); // For other services
-      } else {
-        final error = json.decode(response.body);
-        throw Exception(error['detail'] ?? 'Login failed');
+        ApiClient().setToken(_token!);
+      } on TimeoutException {
+        throw Exception('Login timeout - check if backend server is running');
+      } catch (e) {
+        throw Exception('Login error: $e');
+      } finally {
+        _isLoading = false;
+        notifyListeners();
       }
-    } catch (e) {
-      rethrow;
-    } finally {
-      _isLoading = false;
-      notifyListeners();
     }
-  }
 
   Future<void> tryAutoLogin() async {
     final storedToken = await _storage.read(key: 'jwt_token');

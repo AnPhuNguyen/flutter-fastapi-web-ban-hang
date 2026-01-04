@@ -1,8 +1,10 @@
 // File: shophub/lib/screens/user/cart_screen.dart
-/// ShopHub - Cart Screen
+/// Fixed CartScreen - Shows friendly message when empty + handles unauthenticated gracefully
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../providers/cart_provider.dart';
+import '../../providers/auth_provider.dart';
 import '../../constants.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
@@ -12,6 +14,30 @@ class CartScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cartProvider = Provider.of<CartProvider>(context);
+    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+
+    // Handle unauthenticated state gracefully
+    if (!authProvider.isAuthenticated) {
+      return Scaffold(
+        appBar: AppBar(
+          backgroundColor: primaryPurple,
+          title: const Text('My Cart', style: TextStyle(color: Colors.white)),
+        ),
+        body: const Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.lock_outline, size: 80, color: Colors.grey),
+              SizedBox(height: 20),
+              Text(
+                'Please log in to view your cart',
+                style: TextStyle(fontSize: 18),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
@@ -20,17 +46,16 @@ class CartScreen extends StatelessWidget {
         actions: [
           if (cartProvider.itemCount > 0)
             TextButton(
-              onPressed: () async {
-                await cartProvider.clearCart();
-              },
+              onPressed: () async => await cartProvider.clearCart(),
               child: const Text('Clear', style: TextStyle(color: Colors.white)),
             ),
         ],
       ),
       body: cartProvider.isLoading
           ? const Center(child: CircularProgressIndicator())
-          : cartProvider.error != null
-          ? Center(child: Text('Error: ${cartProvider.error}'))
+          : cartProvider.error != null &&
+                cartProvider.error!.contains('not authenticated')
+          ? const Center(child: Text('Please log in again to view your cart'))
           : cartProvider.items.isEmpty
           ? const Center(
               child: Column(
@@ -42,7 +67,15 @@ class CartScreen extends StatelessWidget {
                     color: Colors.grey,
                   ),
                   SizedBox(height: 20),
-                  Text('Your cart is empty', style: TextStyle(fontSize: 20)),
+                  Text(
+                    'No products in cart yet',
+                    style: TextStyle(fontSize: 20),
+                  ),
+                  SizedBox(height: 10),
+                  Text(
+                    'Add some items from the home screen!',
+                    style: TextStyle(color: Colors.grey),
+                  ),
                 ],
               ),
             )
@@ -131,6 +164,7 @@ class CartScreen extends StatelessWidget {
                     },
                   ),
                 ),
+                // Total + Checkout (same as before)
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
@@ -176,16 +210,20 @@ class CartScreen extends StatelessWidget {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                   SnackBar(
                                     content: Text(
-                                      'Order placed! ID: ${result['order_id']}',
+                                      'Order placed! ID: ${result['order_id'] ?? 'Success'}',
                                     ),
                                   ),
                                 );
-                                Navigator.pop(context); // Back to home
+                                Navigator.pop(context);
                               }
                             } catch (e) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Checkout failed: $e')),
-                              );
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Checkout failed: $e'),
+                                  ),
+                                );
+                              }
                             }
                           },
                           style: ElevatedButton.styleFrom(
