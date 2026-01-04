@@ -43,7 +43,7 @@ class ProductProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      _products = await ProductService().getProducts(
+      _products = await ProductService().getProductsForUser(
         search: search,
         categoryId: categoryId == -999 ? null : categoryId,
       );

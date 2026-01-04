@@ -4,8 +4,14 @@ ShopHub FastAPI Backend - Main entry point
 """
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.router import auth_router, categories_router, products_router, orders_router, purchases_router
-
+from app.router import (
+    auth_router,
+    categories_router,
+    products_router,
+    orders_router,
+    purchases_router,
+    admin_router  # ← Now correctly imported
+)
 app = FastAPI(
     title="ShopHub API",
     description="E-commerce backend built with FastAPI",
@@ -27,6 +33,7 @@ app.include_router(categories_router, prefix="/api/v1/categories", tags=["Catego
 app.include_router(products_router, prefix="/api/v1/products", tags=["Products"])
 app.include_router(orders_router, prefix="/api/v1", tags=["Orders & Cart"])  # ← Changed: no /orders prefix here
 app.include_router(purchases_router, prefix="/api/v1/purchases", tags=["Purchases (Admin)"])
+app.include_router(admin_router, prefix="/api/v1/admin", tags=["Admin"])
 
 @app.get("/",description="test")
 def root():

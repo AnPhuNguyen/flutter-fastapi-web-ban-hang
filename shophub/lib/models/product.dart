@@ -1,5 +1,5 @@
 // File: shophub/lib/models/product.dart
-/// ShopHub - Product Model
+/// ShopHub - Product Model for User (public view)
 class Product {
   final int productId;
   final String productName;

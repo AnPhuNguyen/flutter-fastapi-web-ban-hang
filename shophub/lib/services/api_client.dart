@@ -68,4 +68,28 @@ class ApiClient {
       );
     }
   }
+
+  Future<Map<String, dynamic>> put(
+    String path, {
+    Map<String, dynamic>? body,
+    Map<String, String>? queryParams,
+  }) async {
+    final uri = Uri.parse('$apiBaseUrl$path').replace(queryParameters: queryParams);
+    final response = await http.put(
+      uri,
+      headers: _headers,
+      body: body != null ? json.encode(body) : null,
+    );
+    return _handleResponse(response);
+  }
+
+  Future<void> delete(String path) async {
+    final response = await http.delete(
+      Uri.parse('$apiBaseUrl$path'),
+      headers: _headers,
+    );
+    if (response.statusCode != 200 && response.statusCode != 204) {
+      _handleResponse(response); // Will throw
+    }
+  }
 }

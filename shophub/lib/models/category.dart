@@ -1,9 +1,9 @@
 // File: shophub/lib/models/category.dart
-/// ShopHub - Category Model
+/// Updated Category Model - Used for both public and admin
 class Category {
   final int categoryId;
   final String categoryName;
-  final int productCount;
+  final int productCount; // Only in get_all_with_count
 
   Category({
     required this.categoryId,
