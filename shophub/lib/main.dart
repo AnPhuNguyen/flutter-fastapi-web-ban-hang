@@ -2,6 +2,7 @@
 /// Updated main.dart - Added CartProvider + Cart icon navigation
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'providers/admin_provider.dart';
 import 'providers/auth_provider.dart';
 import 'providers/order_provider.dart';
 import 'providers/product_provider.dart';
@@ -22,6 +23,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => ProductProvider()),
         ChangeNotifierProvider(create: (_) => CartProvider()..loadCart()),
         ChangeNotifierProvider(create: (_) => OrderProvider()),
+        ChangeNotifierProvider(create: (_) => AdminProvider()),
       ],
       child: const ShopHubApp(),
     ),
