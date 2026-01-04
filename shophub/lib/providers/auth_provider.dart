@@ -1,8 +1,13 @@
 // File: shophub/lib/providers/auth_provider.dart
 /// ShopHub - Authentication State Management
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import '../services/api_service.dart';
+import 'package:http/http.dart' as http;
+import 'package:shophub/services/auth_service.dart';
+import '../constants.dart';
+import '../services/api_client.dart';
 
 class AuthProvider with ChangeNotifier {
   final _storage = const FlutterSecureStorage();
@@ -20,12 +25,23 @@ class AuthProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      final response = await ApiService().login(identifier, password);
-      _token = response['access_token'];
-      _isAdmin = response['is_admin'] ?? false;
+      final response = await http.post(
+        Uri.parse('$apiBaseUrl/api/v1/auth/login'),
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: {'username': identifier, 'password': password},
+      );
 
-      await _storage.write(key: 'jwt_token', value: _token);
-      ApiService().setToken(_token!);
+      if (response.statusCode == 200) {
+        final data = json.decode(response.body);
+        _token = data['access_token'];
+        _isAdmin = data['is_admin'] ?? false;
+
+        await _storage.write(key: 'jwt_token', value: _token);
+        ApiClient().setToken(_token!); // For other services
+      } else {
+        final error = json.decode(response.body);
+        throw Exception(error['detail'] ?? 'Login failed');
+      }
     } catch (e) {
       rethrow;
     } finally {
@@ -38,7 +54,7 @@ class AuthProvider with ChangeNotifier {
     final storedToken = await _storage.read(key: 'jwt_token');
     if (storedToken != null) {
       _token = storedToken;
-      ApiService().setToken(_token!);
+      ApiClient().setToken(_token!);
       // Optionally validate token with /me endpoint
       notifyListeners();
     }
@@ -48,7 +64,7 @@ class AuthProvider with ChangeNotifier {
     _token = null;
     _isAdmin = null;
     await _storage.delete(key: 'jwt_token');
-    ApiService().clearToken();
+    ApiClient().clearToken();
     notifyListeners();
   }
 }

@@ -1,10 +1,11 @@
 // File: shophub/lib/providers/product_provider.dart
 /// ShopHub - Product & Category State Management
 import 'package:flutter/material.dart';
-import '../services/api_service.dart';
+import '../services/api_client.dart';
 import '../models/product.dart';
 import '../models/category.dart';
-
+import '../services/category_service.dart';
+import '../services/product_service.dart';
 class ProductProvider with ChangeNotifier {
   List<Product> _products = [];
   List<Category> _categories = [];
@@ -22,7 +23,7 @@ class ProductProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      _categories = await ApiService().getCategoriesDropdown();
+      _categories = await CategoryService().getForDropdown();
       // Prepend "All Categories"
       _categories.insert(
         0,
@@ -42,7 +43,7 @@ class ProductProvider with ChangeNotifier {
     notifyListeners();
 
     try {
-      _products = await ApiService().getProducts(
+      _products = await ProductService().getProducts(
         search: search,
         categoryId: categoryId == -999 ? null : categoryId,
       );
