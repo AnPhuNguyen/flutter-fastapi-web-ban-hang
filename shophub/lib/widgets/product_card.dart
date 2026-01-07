@@ -7,6 +7,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import '../models/product.dart';
 import '../providers/cart_provider.dart';
 import '../constants.dart';
+import 'product_image.dart';
 
 class ProductCard extends StatelessWidget {
   final Product product;
@@ -25,11 +26,11 @@ class ProductCard extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
-            child: CachedNetworkImage(
-              imageUrl: product.imageUrl ?? 'https://via.placeholder.com/300x200?text=No+Image',
+            child: ProductImage(
+              // ← Changed here
+              imageUrl: product.imageUrl,
               height: 140,
               width: double.infinity,
-              fit: BoxFit.cover,
             ),
           ),
           Padding(
@@ -39,7 +40,10 @@ class ProductCard extends StatelessWidget {
               children: [
                 Text(
                   product.productName,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -54,7 +58,11 @@ class ProductCard extends StatelessWidget {
                   children: [
                     Text(
                       '\$${product.price}',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: primaryPurple),
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: primaryPurple,
+                      ),
                     ),
                     if (product.stockQuantity > 0)
                       ElevatedButton(
@@ -64,7 +72,9 @@ class ProductCard extends StatelessWidget {
                             if (context.mounted) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
-                                  content: Text('${product.productName} added to cart!'),
+                                  content: Text(
+                                    '${product.productName} added to cart!',
+                                  ),
                                   duration: const Duration(seconds: 2),
                                 ),
                               );
@@ -81,10 +91,16 @@ class ProductCard extends StatelessWidget {
                           backgroundColor: primaryPurple,
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                         ),
-                        child: const Text('Add', style: TextStyle(color: Colors.white)),
+                        child: const Text(
+                          'Add',
+                          style: TextStyle(color: Colors.white),
+                        ),
                       )
                     else
-                      const Text('Out of Stock', style: TextStyle(color: Colors.red)),
+                      const Text(
+                        'Out of Stock',
+                        style: TextStyle(color: Colors.red),
+                      ),
                   ],
                 ),
               ],

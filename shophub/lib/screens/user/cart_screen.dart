@@ -8,6 +8,8 @@ import '../../providers/auth_provider.dart';
 import '../../constants.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
+import '../../widgets/product_image.dart';
+
 class CartScreen extends StatelessWidget {
   const CartScreen({super.key});
 
@@ -95,10 +97,8 @@ class CartScreen extends StatelessWidget {
                             children: [
                               ClipRRect(
                                 borderRadius: BorderRadius.circular(8),
-                                child: CachedNetworkImage(
-                                  imageUrl:
-                                      item.imageUrl ??
-                                      'https://via.placeholder.com/100',
+                                child: ProductImage(
+                                  imageUrl: item.imageUrl,
                                   width: 80,
                                   height: 80,
                                   fit: BoxFit.cover,

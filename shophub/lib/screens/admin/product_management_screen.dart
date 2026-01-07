@@ -8,6 +8,8 @@ import '../../models/category.dart';
 import '../../constants.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 
+import '../../widgets/product_image.dart';
+
 class ProductManagementScreen extends StatefulWidget {
   const ProductManagementScreen({super.key});
 
@@ -21,6 +23,10 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
   void initState() {
     super.initState();
     Provider.of<ProductAdminProvider>(context, listen: false).loadData();
+  }
+
+  Future<void> _refreshProducts() async {
+    await Provider.of<ProductAdminProvider>(context, listen: false).loadData();
   }
 
   void _showAddEditDialog({ProductAdmin? product}) {
@@ -136,6 +142,7 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                   await provider.createProduct(newProduct);
                 }
 
+                await _refreshProducts();
                 if (context.mounted) Navigator.pop(ctx);
               },
               style: ElevatedButton.styleFrom(backgroundColor: primaryPurple),
@@ -196,6 +203,7 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                 listen: false,
               );
               await provider.updateStock(product.productId, qty, action);
+              await _refreshProducts();
               if (context.mounted) Navigator.pop(ctx);
             },
             style: ElevatedButton.styleFrom(backgroundColor: primaryPurple),
@@ -220,12 +228,15 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
           'Manage Products',
           style: TextStyle(color: Colors.white),
         ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.add, color: Colors.white),
+            tooltip: 'Add Product',
+            onPressed: () => _showAddEditDialog(),
+          ),
+        ],
       ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: primaryPurple,
-        onPressed: () => _showAddEditDialog(),
-        child: const Icon(Icons.add, color: Colors.white),
-      ),
+
       body: provider.isLoading
           ? const Center(child: CircularProgressIndicator())
           : provider.error != null
@@ -244,13 +255,14 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                     child: ListTile(
                       leading: ClipRRect(
                         borderRadius: BorderRadius.circular(8),
-                        child: CachedNetworkImage(
-                          imageUrl:
-                              prod.imageUrl ??
-                              'https://via.placeholder.com/100',
-                          width: 60,
-                          height: 60,
-                          fit: BoxFit.cover,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: ProductImage(
+                            imageUrl: prod.imageUrl,
+                            width: 80,
+                            height: 80,
+                            fit: BoxFit.cover,
+                          ),
                         ),
                       ),
                       title: Text(
@@ -299,6 +311,7 @@ class _ProductManagementScreenState extends State<ProductManagementScreen> {
                                         await provider.deleteProduct(
                                           prod.productId,
                                         );
+                                        await _refreshProducts();
                                         if (context.mounted) Navigator.pop(ctx);
                                       },
                                       child: const Text(

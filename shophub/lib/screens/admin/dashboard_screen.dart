@@ -9,6 +9,7 @@ import '../../constants.dart';
 import 'category_management_screen.dart';
 import 'product_management_screen.dart';
 import 'purchases_screen.dart';
+import 'statistics_screen.dart';
 
 class AdminDashboard extends StatelessWidget {
   const AdminDashboard({super.key});
@@ -40,7 +41,7 @@ class AdminDashboard extends StatelessWidget {
         'icon': Icons.bar_chart,
         'title': 'Statistics',
         'color': Colors.blue,
-        'screen': null, // Placeholder - will be implemented later
+        'screen': const StatisticsScreen(),
       },
     ];
 
